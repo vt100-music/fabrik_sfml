@@ -64,11 +64,23 @@ void Limb::FabrikForward() {
     EndEffector* next = segments[segments.size() - 1];
     // XXX he does a 'copy' here - i'm assuming because it would pass a ref back in java
     // might need to revisit
+
+    // XXX some notes as i'm relearning vector math.  Positional vectors are relative to the origin
+    // and displacement vectors will be relative to the positions.  We move the last node in the chain
+    // to the target, then use that to calculate displacement and ultimately move the node behind it
+    // until we get to the end of the chain.  Noting that as the target moves around the directions will
+    // change at each join.
     next->position = target;
     for (int i = segments.size() - 2; i >= 0; i--) {
         EndEffector* current = segments[i];
+        // Calculate the displacement vector between the vector in front of us
+        // and the vector where we are
         sf::Vector2f direction = next->position - current->position;
+        // This displacement magnitude may be more/less than the length of the limb, so adjust
+        // the magnitude to the limb length.
         setMagnitude(direction, current->length);
+        // use the displacement vector relative to the next position to determine the new
+        // location for the current position.
         current->position = next->position - direction;
         next = current;
     }
